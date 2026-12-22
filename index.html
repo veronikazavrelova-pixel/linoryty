@@ -26,7 +26,6 @@
             padding: 30px;
             border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            box-sizing: border-box;
         }
 
         h1 {
@@ -38,14 +37,13 @@
             background-color: #3498db;
             color: white;
             border: none;
-            padding: 14px 30px;
-            font-size: 16px;
+            padding: 15px 40px;
+            font-size: 18px;
             font-weight: bold;
             border-radius: 30px;
             cursor: pointer;
             transition: background 0.3s ease, transform 0.2s ease;
             box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
-            margin: 5px;
         }
 
         .btn:hover {
@@ -53,30 +51,9 @@
             transform: translateY(-2px);
         }
 
-        .btn-success {
-            background-color: #27ae60;
-            box-shadow: 0 4px 6px rgba(39, 174, 96, 0.3);
-        }
-
-        .btn-success:hover {
-            background-color: #219150;
-        }
-
-        .btn-outline {
-            background-color: white;
-            color: #3498db;
-            border: 2px solid #3498db;
-            box-shadow: none;
-        }
-
-        .btn-outline:hover {
-            background-color: #ebf5fb;
-        }
-
         .btn-secondary {
             background-color: #95a5a6;
             margin-top: 20px;
-            box-shadow: none;
         }
 
         .btn-secondary:hover {
@@ -89,44 +66,29 @@
 
         .image-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-auto-flow: dense;
+            grid-template-columns: repeat(5, 1fr);
             gap: 15px;
             margin: 30px 0;
         }
 
-        @media (max-width: 650px) {
+        @media (max-width: 768px) {
             .image-grid {
                 grid-template-columns: repeat(2, 1fr);
-                gap: 10px;
             }
         }
 
-        .image-tile {
-            aspect-ratio: 1 / 1;
+        .image-grid img {
             width: 100%;
-            height: 100%;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
             background-color: #eee;
         }
 
-        .image-tile.large {
-            grid-column: span 2;
-            grid-row: span 2;
-        }
-
-        .image-tile img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.3s ease;
-        }
-
-        .image-tile img:hover {
-            transform: scale(1.06);
+        .image-grid img:hover {
+            transform: scale(1.05);
         }
 
         .comment-section {
@@ -135,18 +97,6 @@
             flex-direction: column;
             align-items: center;
             width: 100%;
-        }
-
-        .author-input {
-            width: 100%;
-            max-width: 600px;
-            padding: 10px 12px;
-            border: 2px solid #bdc3c7;
-            border-radius: 8px;
-            font-size: 15px;
-            font-family: inherit;
-            margin-bottom: 10px;
-            box-sizing: border-box;
         }
 
         textarea {
@@ -160,82 +110,25 @@
             font-size: 16px;
             font-family: inherit;
             margin-bottom: 15px;
-            box-sizing: border-box;
         }
 
-        .author-input:focus, textarea:focus {
+        textarea:focus {
             border-color: #3498db;
             outline: none;
-        }
-
-        .action-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .stories-wrapper {
-            margin-top: 35px;
-            padding-top: 25px;
-            border-top: 2px solid #ecf0f1;
-            text-align: left;
-            max-width: 750px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .story-card {
-            background: #f8f9fa;
-            border-left: 4px solid #3498db;
-            padding: 15px 20px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-
-        .story-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            color: #7f8c8d;
-            margin-bottom: 8px;
-        }
-
-        .story-text {
-            margin: 0 0 12px 0;
-            line-height: 1.5;
-            white-space: pre-wrap;
-        }
-
-        .story-thumbs {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .story-thumbs img {
-            width: 38px;
-            height: 38px;
-            aspect-ratio: 1 / 1;
-            object-fit: cover;
-            border-radius: 4px;
-            border: 1px solid #ddd;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
+        <!-- ÚVODNÍ STRÁNKA -->
         <div id="welcome-screen">
             <h1>Vymysli příběh podle obrázků</h1>
-            <p style="color: #666; margin-bottom: 35px;">Klikni na tlačítko níže, získej 10 náhodných obrázků a napiš svůj vlastní jedinečný příběh.</p>
-            <div>
-                <button class="btn" id="shuffle-btn">Zamíchat obrázky</button>
-                <button class="btn btn-outline toggle-stories-btn">Ukázat jiné příběhy (<span class="stories-count">0</span>)</button>
-            </div>
+            <p style="color: #666; margin-bottom: 40px;">Klikni na tlačítko níže, získej 10 náhodných obrázků a napiš svůj vlastní jedinečný příběh.</p>
+            <button class="btn" id="shuffle-btn">Zamíchat obrázky</button>
         </div>
 
+        <!-- STRÁNKA S VÝSLEDKEM -->
         <div id="result-screen" class="hidden">
             <h1>Tvůj výběr obrázků</h1>
             
@@ -243,32 +136,20 @@
 
             <div class="comment-section">
                 <h3>Zde napiš svůj nápad na příběh:</h3>
-                <input type="text" id="author-input" class="author-input" placeholder="Tvé jméno nebo přezdívka (nepovinné)">
                 <textarea id="story-input" placeholder="Bylo nebylo..."></textarea>
-                
-                <div class="action-buttons">
-                    <button class="btn btn-success" id="publish-btn">Nahrát příběh na stránku</button>
-                    <button class="btn" id="save-btn">Stáhnout příběh (.txt)</button>
-                </div>
+                <button class="btn" id="save-btn">Stáhnout příběh (.txt)</button>
             </div>
 
-            <div style="margin-top: 20px;">
-                <button class="btn btn-outline toggle-stories-btn">Ukázat jiné příběhy (<span class="stories-count">0</span>)</button>
+            <div>
                 <button class="btn btn-secondary" id="back-btn">Zpět na úvod / Zamíchat znovu</button>
             </div>
-        </div>
-
-        <div id="stories-section" class="stories-wrapper hidden">
-            <h3 style="margin-top: 0; color: #2c3e50;">Nahrané příběhy</h3>
-            <div id="stories-list"></div>
         </div>
     </div>
 
     <script>
         const pocetObrazku = 16;
-        const STORAGE_KEY = 'moje_vygenerovane_pribehy_v1';
-        let currentSelectedNumbers = [];
 
+        // Vytvoří seznam čísel 1 až 16
         const imageNumbers = [];
         for (let i = 1; i <= pocetObrazku; i++) {
             imageNumbers.push(i);
@@ -279,13 +160,8 @@
         const shuffleBtn = document.getElementById('shuffle-btn');
         const backBtn = document.getElementById('back-btn');
         const saveBtn = document.getElementById('save-btn');
-        const publishBtn = document.getElementById('publish-btn');
         const imageContainer = document.getElementById('image-container');
-        const authorInput = document.getElementById('author-input');
         const storyInput = document.getElementById('story-input');
-        const storiesSection = document.getElementById('stories-section');
-        const storiesList = document.getElementById('stories-list');
-        const toggleButtons = document.querySelectorAll('.toggle-stories-btn');
 
         function getRandomNumbers(array, count) {
             const shuffled = [...array];
@@ -296,6 +172,7 @@
             return shuffled.slice(0, count);
         }
 
+        // Načte obrázky ze složky ./images/ s názvy 0001 až 0016
         function createGitHubImage(num) {
             const paddedNum = String(num).padStart(4, '0');
             const candidates = [
@@ -328,6 +205,35 @@
         shuffleBtn.addEventListener('click', () => {
             imageContainer.innerHTML = '';
             storyInput.value = '';
-                </script>
+
+            const selectedNumbers = getRandomNumbers(imageNumbers, 10);
+
+            selectedNumbers.forEach(num => {
+                const img = createGitHubImage(num);
+                imageContainer.appendChild(img);
+            });
+
+            welcomeScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        });
+
+        backBtn.addEventListener('click', () => {
+            resultScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+        });
+
+        saveBtn.addEventListener('click', () => {
+            const story = storyInput.value.trim();
+            if (story) {
+                const blob = new Blob([story], { type: 'text/plain;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'muj-pribeh.txt';
+                link.click();
+            } else {
+                alert('Nejprve napiš nějaký text příběhu.');
+            }
+        });
+    </script>
 </body>
 </html>
