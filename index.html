@@ -84,6 +84,7 @@
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.15);
             transition: transform 0.2s;
+            background-color: #eee;
         }
 
         .image-grid img:hover {
@@ -146,14 +147,12 @@
     </div>
 
     <script>
-        // NASTAVENÍ OBRÁZKŮ:
-        // Obrázky musí být ve složce "images" a jmenovat se 0001.jpg až 0060.jpg
-        const pocetObrazku = 16; 
-        const pripona = 'jpg'; // Pokud máte PNG, změňte na 'png'
+        const pocetObrazku = 16;
 
-        const imageDatabase = [];
+        // Vytvoří seznam čísel 1 až 16
+        const imageNumbers = [];
         for (let i = 1; i <= pocetObrazku; i++) {
-            imageDatabase.push(`images/foto${i}.${pripona}`);
+            imageNumbers.push(i);
         }
 
         const welcomeScreen = document.getElementById('welcome-screen');
@@ -164,7 +163,7 @@
         const imageContainer = document.getElementById('image-container');
         const storyInput = document.getElementById('story-input');
 
-        function getRandomImages(array, count) {
+        function getRandomNumbers(array, count) {
             const shuffled = [...array];
             for (let i = shuffled.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -173,16 +172,44 @@
             return shuffled.slice(0, count);
         }
 
+        // Funkce vytvoří čtyřmístný název (0001 až 0016) a vyzkouší běžné přípony
+        function createSmartImage(num) {
+            const paddedNum = String(num).padStart(4, '0');
+            const candidates = [
+                `images/${paddedNum}.jpg`,
+                `images/${paddedNum}.JPG`,
+                `images/${paddedNum}.jpeg`,
+                `images/${paddedNum}.png`,
+                `${paddedNum}.jpg`,
+                `${paddedNum}.JPG`,
+                `${paddedNum}.png`
+            ];
+
+            let attempt = 0;
+            const img = document.createElement('img');
+            img.src = candidates[attempt];
+            img.alt = `Nenalezeno: images/${paddedNum}.jpg`;
+
+            img.onerror = function() {
+                attempt++;
+                if (attempt < candidates.length) {
+                    img.src = candidates[attempt];
+                } else {
+                    img.onerror = null;
+                }
+            };
+
+            return img;
+        }
+
         shuffleBtn.addEventListener('click', () => {
             imageContainer.innerHTML = '';
             storyInput.value = '';
 
-            const selectedImages = getRandomImages(imageDatabase, 10);
+            const selectedNumbers = getRandomNumbers(imageNumbers, 10);
 
-            selectedImages.forEach(url => {
-                const img = document.createElement('img');
-                img.src = url;
-                img.alt = 'Obrázek pro příběh';
+            selectedNumbers.forEach(num => {
+                const img = createSmartImage(num);
                 imageContainer.appendChild(img);
             });
 
@@ -195,7 +222,6 @@
             welcomeScreen.classList.remove('hidden');
         });
 
-        // Stažení napsaného příběhu jako textový soubor do počítače
         saveBtn.addEventListener('click', () => {
             const story = storyInput.value.trim();
             if (story) {
