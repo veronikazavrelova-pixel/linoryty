@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -172,23 +173,23 @@
             return shuffled.slice(0, count);
         }
 
-        // Funkce vytvoří čtyřmístný název (0001 až 0016) a vyzkouší běžné přípony
-        function createSmartImage(num) {
+        // Načte obrázky ze složky ./images/ s názvy 0001 až 0016
+        function createGitHubImage(num) {
             const paddedNum = String(num).padStart(4, '0');
             const candidates = [
-                `images/${paddedNum}.jpg`,
-                `images/${paddedNum}.JPG`,
-                `images/${paddedNum}.jpeg`,
-                `images/${paddedNum}.png`,
-                `${paddedNum}.jpg`,
-                `${paddedNum}.JPG`,
-                `${paddedNum}.png`
+                `./images/${paddedNum}.jpg`,
+                `./images/${paddedNum}.JPG`,
+                `./images/${paddedNum}.jpeg`,
+                `./images/${paddedNum}.JPEG`,
+                `./images/${paddedNum}.png`,
+                `./images/${paddedNum}.PNG`,
+                `./images/${paddedNum}.webp`
             ];
 
             let attempt = 0;
             const img = document.createElement('img');
             img.src = candidates[attempt];
-            img.alt = `Nenalezeno: images/${paddedNum}.jpg`;
+            img.alt = `Obrázek ${paddedNum}`;
 
             img.onerror = function() {
                 attempt++;
@@ -209,7 +210,7 @@
             const selectedNumbers = getRandomNumbers(imageNumbers, 10);
 
             selectedNumbers.forEach(num => {
-                const img = createSmartImage(num);
+                const img = createGitHubImage(num);
                 imageContainer.appendChild(img);
             });
 
