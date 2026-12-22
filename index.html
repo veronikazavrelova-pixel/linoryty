@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -65,7 +64,6 @@ html
             display: none !important;
         }
 
-        /* Grid pro zobrazení 10 obrázků */
         .image-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -92,7 +90,6 @@ html
             transform: scale(1.05);
         }
 
-        /* Sekce pro komentář */
         .comment-section {
             margin-top: 30px;
             display: flex;
@@ -134,14 +131,12 @@ html
         <div id="result-screen" class="hidden">
             <h1>Tvůj výběr obrázků</h1>
             
-            <!-- Zde se vykreslí 10 náhodných obrázků -->
             <div class="image-grid" id="image-container"></div>
 
-            <!-- Formulář pro komentář/nápad -->
             <div class="comment-section">
                 <h3>Zde napiš svůj nápad na příběh:</h3>
                 <textarea id="story-input" placeholder="Bylo nebylo..."></textarea>
-                <button class="btn" id="save-btn">Uložit příběh</button>
+                <button class="btn" id="save-btn">Stáhnout příběh (.txt)</button>
             </div>
 
             <div>
@@ -151,15 +146,16 @@ html
     </div>
 
     <script>
-        // Simulovaná databáze 60 obrázků (používáme ID z Picsum pro ukázku)
-        // V reálné aplikaci zde budou cesty k vašim souborům, např. 'images/foto1.jpg'
+        // NASTAVENÍ OBRÁZKŮ:
+        // Obrázky musí být ve složce "images" a jmenovat se foto1.jpg až foto60.jpg
+        const pocetObrazku = 60; 
+        const pripona = 'jpg'; // Pokud máte PNG, změňte na 'png'
+
         const imageDatabase = [];
-        for (let i = 1; i <= 60; i++) {
-            // Generujeme 60 různých funkčních URL adres pro testování
-            imageDatabase.push(`https://picsum.photos{i + 10}/300/300`);
+        for (let i = 1; i <= pocetObrazku; i++) {
+            imageDatabase.push(`images/foto${i}.${pripona}`);
         }
 
-        // Elementy z DOMu
         const welcomeScreen = document.getElementById('welcome-screen');
         const resultScreen = document.getElementById('result-screen');
         const shuffleBtn = document.getElementById('shuffle-btn');
@@ -168,54 +164,46 @@ html
         const imageContainer = document.getElementById('image-container');
         const storyInput = document.getElementById('story-input');
 
-        // Funkce pro náhodné promíchání pole a výběr X prvků
         function getRandomImages(array, count) {
-            // Vytvoříme kopii pole, abychom neupravovali původní databázi
             const shuffled = [...array];
-            
-            // Fisher-Yates algoritm pro zamíchání
             for (let i = shuffled.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
-            
-            // Vrátíme prvních X prvků (v našem případě 10)
             return shuffled.slice(0, count);
         }
 
-        // Akce při kliknutí na Zamíchat
         shuffleBtn.addEventListener('click', () => {
-            // Vyčistíme předchozí obrázky a textové pole
             imageContainer.innerHTML = '';
             storyInput.value = '';
 
-            // Získáme 10 náhodných obrázků
             const selectedImages = getRandomImages(imageDatabase, 10);
 
-            // Vložíme je do HTML struktury
             selectedImages.forEach(url => {
                 const img = document.createElement('img');
                 img.src = url;
-                img.alt = 'Náhodný obrázek pro příběh';
+                img.alt = 'Obrázek pro příběh';
                 imageContainer.appendChild(img);
             });
 
-            // Přepneme obrazovky
             welcomeScreen.classList.add('hidden');
             resultScreen.classList.remove('hidden');
         });
 
-        // Akce při kliknutí na tlačítko Zpět
         backBtn.addEventListener('click', () => {
             resultScreen.classList.add('hidden');
             welcomeScreen.classList.remove('hidden');
         });
 
-        // Akce pro simulaci uložení komentáře
+        // Stažení napsaného příběhu jako textový soubor do počítače
         saveBtn.addEventListener('click', () => {
             const story = storyInput.value.trim();
             if (story) {
-                alert('Tvůj příběh byl úspěšně zaznamenán! (V reálné aplikaci by se nyní odeslal na server).');
+                const blob = new Blob([story], { type: 'text/plain;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'muj-pribeh.txt';
+                link.click();
             } else {
                 alert('Nejprve napiš nějaký text příběhu.');
             }
