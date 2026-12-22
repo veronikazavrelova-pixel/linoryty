@@ -87,7 +87,6 @@
             display: none !important;
         }
 
-        /* Čtvercová koláž s různě velkými obrázky (celkem 16 buněk = 10 obrázků) */
         .image-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -113,7 +112,6 @@
             background-color: #eee;
         }
 
-        /* Větší čtvercový obrázek (zabere 2x2 pole) */
         .image-tile.large {
             grid-column: span 2;
             grid-row: span 2;
@@ -131,7 +129,6 @@
             transform: scale(1.06);
         }
 
-        /* Sekce pro napsání příběhu */
         .comment-section {
             margin-top: 30px;
             display: flex;
@@ -178,7 +175,6 @@
             gap: 10px;
         }
 
-        /* Sekce se seznamem nahraných příběhů */
         .stories-wrapper {
             margin-top: 35px;
             padding-top: 25px;
@@ -231,7 +227,6 @@
 <body>
 
     <div class="container">
-        <!-- ÚVODNÍ STRÁNKA -->
         <div id="welcome-screen">
             <h1>Vymysli příběh podle obrázků</h1>
             <p style="color: #666; margin-bottom: 35px;">Klikni na tlačítko níže, získej 10 náhodných obrázků a napiš svůj vlastní jedinečný příběh.</p>
@@ -241,7 +236,6 @@
             </div>
         </div>
 
-        <!-- STRÁNKA S VÝSLEDKEM -->
         <div id="result-screen" class="hidden">
             <h1>Tvůj výběr obrázků</h1>
             
@@ -264,7 +258,6 @@
             </div>
         </div>
 
-        <!-- SEZNAM NAHRANÝCH PŘÍBĚHŮ (společný pro obě obrazovky) -->
         <div id="stories-section" class="stories-wrapper hidden">
             <h3 style="margin-top: 0; color: #2c3e50;">Nahrané příběhy</h3>
             <div id="stories-list"></div>
@@ -303,7 +296,6 @@
             return shuffled.slice(0, count);
         }
 
-        // Vytvoří obrázek se záložním hledáním přípon
         function createGitHubImage(num) {
             const paddedNum = String(num).padStart(4, '0');
             const candidates = [
@@ -320,3 +312,19 @@
             const img = document.createElement('img');
             img.src = candidates[attempt];
             img.alt = `Obrázek ${paddedNum}`;
+
+            img.onerror = function() {
+                attempt++;
+                if (attempt < candidates.length) {
+                    img.src = candidates[attempt];
+                } else {
+                    img.onerror = null;
+                }
+            };
+
+            return img;
+        }
+
+        shuffleBtn.addEventListener('click', () => {
+            imageContainer.innerHTML = '';
+            storyInput.value = '';
