@@ -1,0 +1,225 @@
+html
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generátor příběhů z obrázků</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            margin-top: 20px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Grid pro zobrazení 10 obrázků */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 768px) {
+            .image-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .image-grid img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
+        }
+
+        .image-grid img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Sekce pro komentář */
+        .comment-section {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        textarea {
+            width: 100%;
+            max-width: 600px;
+            height: 120px;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 16px;
+            font-family: inherit;
+            margin-bottom: 15px;
+        }
+
+        textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ÚVODNÍ STRÁNKA -->
+        <div id="welcome-screen">
+            <h1>Vymysli příběh podle obrázků</h1>
+            <p style="color: #666; margin-bottom: 40px;">Klikni na tlačítko níže, získej 10 náhodných obrázků a napiš svůj vlastní jedinečný příběh.</p>
+            <button class="btn" id="shuffle-btn">Zamíchat obrázky</button>
+        </div>
+
+        <!-- STRÁNKA S VÝSLEDKEM -->
+        <div id="result-screen" class="hidden">
+            <h1>Tvůj výběr obrázků</h1>
+            
+            <!-- Zde se vykreslí 10 náhodných obrázků -->
+            <div class="image-grid" id="image-container"></div>
+
+            <!-- Formulář pro komentář/nápad -->
+            <div class="comment-section">
+                <h3>Zde napiš svůj nápad na příběh:</h3>
+                <textarea id="story-input" placeholder="Bylo nebylo..."></textarea>
+                <button class="btn" id="save-btn">Uložit příběh</button>
+            </div>
+
+            <div>
+                <button class="btn btn-secondary" id="back-btn">Zpět na úvod / Zamíchat znovu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulovaná databáze 60 obrázků (používáme ID z Picsum pro ukázku)
+        // V reálné aplikaci zde budou cesty k vašim souborům, např. 'images/foto1.jpg'
+        const imageDatabase = [];
+        for (let i = 1; i <= 60; i++) {
+            // Generujeme 60 různých funkčních URL adres pro testování
+            imageDatabase.push(`https://picsum.photos{i + 10}/300/300`);
+        }
+
+        // Elementy z DOMu
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const backBtn = document.getElementById('back-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const imageContainer = document.getElementById('image-container');
+        const storyInput = document.getElementById('story-input');
+
+        // Funkce pro náhodné promíchání pole a výběr X prvků
+        function getRandomImages(array, count) {
+            // Vytvoříme kopii pole, abychom neupravovali původní databázi
+            const shuffled = [...array];
+            
+            // Fisher-Yates algoritm pro zamíchání
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            
+            // Vrátíme prvních X prvků (v našem případě 10)
+            return shuffled.slice(0, count);
+        }
+
+        // Akce při kliknutí na Zamíchat
+        shuffleBtn.addEventListener('click', () => {
+            // Vyčistíme předchozí obrázky a textové pole
+            imageContainer.innerHTML = '';
+            storyInput.value = '';
+
+            // Získáme 10 náhodných obrázků
+            const selectedImages = getRandomImages(imageDatabase, 10);
+
+            // Vložíme je do HTML struktury
+            selectedImages.forEach(url => {
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'Náhodný obrázek pro příběh';
+                imageContainer.appendChild(img);
+            });
+
+            // Přepneme obrazovky
+            welcomeScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        });
+
+        // Akce při kliknutí na tlačítko Zpět
+        backBtn.addEventListener('click', () => {
+            resultScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+        });
+
+        // Akce pro simulaci uložení komentáře
+        saveBtn.addEventListener('click', () => {
+            const story = storyInput.value.trim();
+            if (story) {
+                alert('Tvůj příběh byl úspěšně zaznamenán! (V reálné aplikaci by se nyní odeslal na server).');
+            } else {
+                alert('Nejprve napiš nějaký text příběhu.');
+            }
+        });
+    </script>
+</body>
+</html>
